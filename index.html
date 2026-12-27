@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="big">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Hub</title>
+  <style>
+    :root {
+      --bg-paper: #FAF7F0;
+      --bg-surface: #FFFFFF;
+      --bg-warm-tint: #F2ECE0;
+      --text-primary: #1A1D1A;
+      --text-secondary: #434743;
+      --border-card: #D8D1C4;
+      --border-strong: #B8AE9C;
+      --shadow-card: 0 5px 0 #D8D1C4, 0 10px 24px rgba(26, 29, 26, 0.06);
+      --shadow-hover: 0 7px 0 #BEB4A2, 0 16px 32px rgba(26, 29, 26, 0.11);
+      --shadow-active: 0 2px 0 #B8AE9C, 0 4px 10px rgba(26, 29, 26, 0.08);
+      --focus-ring: #1D5FA7;
+
+      /* Scale tokens (default: Big) */
+      --fs-greeting: 40px;
+      --fs-datetime: 23px;
+      --fs-toggle-label: 16px;
+      --fs-toggle-btn: 17px;
+      --fs-hero-title: 32px;
+      --fs-hero-sub: 19px;
+      --fs-row-title: 27px;
+      --fs-row-sub: 18px;
+      --fs-pill: 16px;
+      --fs-banner: 24px;
+      --fs-hint: 17px;
+      --icon-hero: 76px;
+      --icon-row: 64px;
+      --hero-pad-y: 26px;
+      --hero-pad-x: 26px;
+      --row-pad-y: 22px;
+      --row-pad-x: 24px;
+      --grid-gap: 22px;
+    }
+
+    html[data-text-size="bigger"] {
+      --fs-greeting: 48px;
+      --fs-datetime: 27px;
+      --fs-toggle-label: 18px;
+      --fs-toggle-btn: 20px;
+      --fs-hero-title: 38px;
+      --fs-hero-sub: 22px;
+      --fs-row-title: 32px;
+      --fs-row-sub: 21px;
+      --fs-pill: 18px;
+      --fs-banner: 28px;
+      --fs-hint: 20px;
+      --icon-hero: 84px;
+      --icon-row: 70px;
+      --hero-pad-y: 30px;
+      --hero-pad-x: 26px;
+      --row-pad-y: 24px;
+      --row-pad-x: 24px;
+      --grid-gap: 24px;
+    }
+
+    html[data-text-size="huge"] {
+      --fs-greeting: 56px;
+      --fs-datetime: 31px;
+      --fs-toggle-label: 20px;
+      --fs-toggle-btn: 23px;
+      --fs-hero-title: 44px;
+      --fs-hero-sub: 26px;
+      --fs-row-title: 37px;
+      --fs-row-sub: 24px;
+      --fs-pill: 21px;
+      --fs-banner: 32px;
+      --fs-hint: 23px;
+      --icon-hero: 92px;
+      --icon-row: 76px;
+      --hero-pad-y: 32px;
+      --hero-pad-x: 26px;
+      --row-pad-y: 26px;
+      --row-pad-x: 24px;
+      --grid-gap: 24px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-paper);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 26px 32px 24px;
+    }
+
+    /* Confirmation Toast Banner */
+    .status-banner-wrap {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      z-index: 1000;
+      width: min(760px, calc(100% - 40px));
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .status-banner-wrap.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 18px 30px;
+      border-radius: 20px;
+      background-color: #1F6F4A;
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 14px 36px rgba(26, 29, 26, 0.28);
+      font-size: var(--fs-banner);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    .status-banner.is-error {
+      background-color: #B91C1C;
+    }
+
+    .status-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      flex-shrink: 0;
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.65; }
+    }
+
+    /* Main Container */
+    .page-shell {
+      width: 100%;
+      max-width: 1216px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px 24px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--border-card);
+    }
+
+    .greeting-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .greeting-title {
+      margin: 0;
+      font-size: var(--fs-greeting);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .datetime-line {
+      margin: 0;
+      font-size: var(--fs-datetime);
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Text Size Toggle */
+    .size-control {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .size-label {
+      font-size: var(--fs-toggle-label);
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .size-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      background-color: var(--bg-warm-tint);
+      border: 2px solid var(--border-card);
+      border-radius: 16px;
+    }
+
+    .size-btn {
+      appearance: none;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: var(--fs-toggle-btn);
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+
+    .size-btn:hover {
+      background-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .size-btn:active {
+      transform: translateY(1px);
+    }
+
+    .size-btn[aria-pressed="true"] {
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(26, 29, 26, 0.18);
+    }
+
+    .size-btn:focus-visible {
+      outline: 4px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Card Grids */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--grid-gap);
+    }
+
+    .card-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--grid-gap);
+    }
+
+    .card-row.cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .card-row.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Base Card Button */
+    .app-card {
+      --accent: #1F6F4A;
+      --accent-tint: #EAF5EF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 2px solid var(--border-card);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      font-family: inherit;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-color: var(--accent);
+    }
+
+    .app-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+      background-color: #FFFFFF;
+    }
+
+    .app-card:active,
+    .app-card.is-opening {
+      transform: translateY(3px);
+      box-shadow: var(--shadow-active);
+      border-color: var(--accent);
+      background-color: var(--accent-tint);
+    }
+
+    .app-card:focus-visible {
+      outline: 4px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Hero Row Cards */
+    .app-card.is-hero {
+      padding: calc(var(--hero-pad-y) + 8px) var(--hero-pad-x) var(--hero-pad-y);
+      gap: 16px;
+      min-height: 280px;
+      justify-content: space-between;
+    }
+
+    .app-card.is-hero .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 16px;
+    }
+
+    .app-card.is-hero .icon-badge {
+      width: var(--icon-hero);
+      height: var(--icon-hero);
+      border-radius: 22px;
+    }
+
+    .app-card.is-hero .card-title {
+      font-size: var(--fs-hero-title);
+    }
+
+    .app-card.is-hero .card-subtitle {
+      font-size: var(--fs-hero-sub);
+    }
+
+    /* Secondary Row Cards */
+    .app-card.is-secondary {
+      padding: calc(var(--row-pad-y) + 8px) var(--row-pad-x) var(--row-pad-y);
+      gap: 14px;
+      min-height: 214px;
+      justify-content: space-between;
+    }
+
+    .app-card.is-secondary .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 14px;
+    }
+
+    .app-card.is-secondary .icon-badge {
+      width: var(--icon-row);
+      height: var(--icon-row);
+      border-radius: 18px;
+    }
+
+    .app-card.is-secondary .card-title {
+      font-size: var(--fs-row-title);
+    }
+
+    .app-card.is-secondary .card-subtitle {
+      font-size: var(--fs-row-sub);
+    }
+
+    /* Icon Medallion */
+    .icon-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(26, 29, 26, 0.14);
+    }
+
+    .icon-badge svg {
+      width: 58%;
+      height: 58%;
+      display: block;
+    }
+
+    .icon-badge.is-real {
+      background: transparent;
+      box-shadow: none;
+      border: none;
+      width: calc(var(--icon-hero) + 10px);
+      height: calc(var(--icon-hero) + 10px);
+    }
+
+    .app-card.is-secondary .icon-badge.is-real {
+      width: calc(var(--icon-row) + 10px);
+      height: calc(var(--icon-row) + 10px);
+    }
+
+    .icon-badge.is-real img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.14));
+    }
+
+    .icon-badge.is-netflix {
+      background: #141414;
+      color: #E50914;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .icon-badge.is-nest {
+      background: #FFFFFF;
+      border: 2px solid #E2DDD2;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+    }
+
+    /* Visible "Open" Affordance Pill */
+    .open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: var(--accent-tint);
+      color: var(--accent);
+      border: 2px solid transparent;
+      font-size: var(--fs-pill);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .app-card:hover .open-pill,
+    .app-card.is-opening .open-pill {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+    }
+
+    .card-subtitle {
+      margin: 0;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-secondary);
+      overflow-wrap: break-word;
+    }
+
+    /* Calm Bottom Helper Line */
+    .footer-hint {
+      text-align: center;
+      margin: 2px 0 0;
+      font-size: var(--fs-hint);
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Responsive Layouts so Huge Text Never Overflows Horizontally */
+    @media (max-width: 1020px) {
+      .card-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    html[data-text-size="huge"] .card-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1120px) {
+      html[data-text-size="huge"] .card-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 18px 16px 24px;
+      }
+
+      .card-row,
+      html[data-text-size="huge"] .card-row {
+        grid-template-columns: 1fr;
+      }
+
+      .size-control {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="statusBannerWrap" class="status-banner-wrap" aria-live="polite" role="status">
+    <div id="statusBanner" class="status-banner">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusBannerText">Opening...</span>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <header class="top-bar">
+      <div class="greeting-block">
+        <h1 id="greetingTitle" class="greeting-title">Good Morning</h1>
+        <p id="dateTimeLine" class="datetime-line">Loading date and time...</p>
+      </div>
+
+      <div class="size-control" aria-label="Text Size">
+        <span class="size-label">Text Size</span>
+        <div class="size-group" role="group" aria-label="Choose text size">
+          <button type="button" class="size-btn" data-size="big" aria-pressed="true">Big</button>
+          <button type="button" class="size-btn" data-size="bigger" aria-pressed="false">Bigger</button>
+          <button type="button" class="size-btn" data-size="huge" aria-pressed="false">Huge</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="cardsStack" class="cards-stack" aria-label="Apps"></main>
+
+    <p class="footer-hint">Click any box once and it will open right away.</p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "grandma_mode_text_size";
+      var VALID_SIZES = ["big", "bigger", "huge"];
+      var bannerTimer = null;
+      var recentClicks = {};
+      var currentConfig = {
+        person_name: "Mom",
+        app_title: "Home Hub",
+        apps: []
+      };
+
+      var greetingEl = document.getElementById("greetingTitle");
+      var dateTimeEl = document.getElementById("dateTimeLine");
+      var bannerWrap = document.getElementById("statusBannerWrap");
+      var bannerEl = document.getElementById("statusBanner");
+      var bannerText = document.getElementById("statusBannerText");
+      var sizeButtons = document.querySelectorAll(".size-btn");
+      var cardsStack = document.getElementById("cardsStack");
+
+      var FALLBACK_SVGS = {
+        messages:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M24 8C14.06 8 6 14.72 6 23C6 27.32 8.21 31.21 11.75 33.94L9.5 40.5L17.1 37.3C19.24 37.76 21.57 38 24 38C33.94 38 42 31.28 42 23C42 14.72 33.94 8 24 8Z" fill="currentColor"/>' +
+          '</svg>',
+        facetime:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<rect x="6" y="13" width="24" height="22" rx="5" fill="currentColor"/>' +
+            '<path d="M32 20.5L42 14.5V33.5L32 27.5V20.5Z" fill="currentColor"/>' +
+          '</svg>',
+        netflix:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M13 8H19.8V40L13 40.8V8Z" fill="#B1060F"/>' +
+            '<path d="M28.2 8H35V40.8L28.2 40V8Z" fill="#B1060F"/>' +
+            '<path d="M13 8H19.8L35 40.8H28.2L13 8Z" fill="#E50914"/>' +
+          '</svg>',
+        photos:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<rect x="7" y="10" width="34" height="28" rx="5" stroke="currentColor" stroke-width="3.5"/>' +
+            '<circle cx="17.5" cy="19.5" r="3.5" fill="currentColor"/>' +
+            '<path d="M11 33L20.5 23.5L27 29.5L31.5 25L37 33H11Z" fill="currentColor"/>' +
+          '</svg>',
+        mail:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<rect x="6" y="11" width="36" height="26" rx="5" stroke="currentColor" stroke-width="3.5"/>' +
+            '<path d="M8.5 14L24 26L39.5 14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>',
+        nest:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M24 8L8 21.5V27.5L24 14L40 27.5V21.5L24 8Z" fill="#EA4335"/>' +
+            '<path d="M12 24.2V39H18V20L12 24.2Z" fill="#FBBC04"/>' +
+            '<path d="M30 20V39H36V24.2L30 20Z" fill="#4285F4"/>' +
+            '<path d="M12 33.5H36V39H12V33.5Z" fill="#34A853"/>' +
+          '</svg>',
+        safari:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3.5"/>' +
+            '<path d="M29.5 18.5L21 21L18.5 29.5L27 27L29.5 18.5Z" fill="currentColor"/>' +
+          '</svg>',
+        web_default:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<circle cx="24" cy="24" r="16" stroke="currentColor" stroke-width="3.5"/>' +
+            '<ellipse cx="24" cy="24" rx="7.5" ry="16" stroke="currentColor" stroke-width="3"/>' +
+            '<path d="M9 19H39M9 29H39" stroke="currentColor" stroke-width="3"/>' +
+          '</svg>',
+        app_default:
+          '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<rect x="9" y="9" width="12" height="12" rx="3" fill="currentColor"/>' +
+            '<rect x="27" y="9" width="12" height="12" rx="3" fill="currentColor"/>' +
+            '<rect x="9" y="27" width="12" height="12" rx="3" fill="currentColor"/>' +
+            '<rect x="27" y="27" width="12" height="12" rx="3" fill="currentColor"/>' +
+          '</svg>'
+      };
+
+      function hexToTint(hex) {
+        if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
+          return "#EAF5EF";
+        }
+        var r = parseInt(hex.slice(1, 3), 16);
+        var g = parseInt(hex.slice(3, 5), 16);
+        var b = parseInt(hex.slice(5, 7), 16);
+        var mix = 0.89;
+        var tr = Math.round(r + (255 - r) * mix);
+        var tg = Math.round(g + (255 - g) * mix);
+        var tb = Math.round(b + (255 - b) * mix);
+        return "rgb(" + tr + ", " + tg + ", " + tb + ")";
+      }
+
+      function updateClockAndGreeting() {
+        var now = new Date();
+        var hour = now.getHours();
+        var baseGreeting = "Good Evening";
+
+        if (hour >= 5 && hour < 12) {
+          baseGreeting = "Good Morning";
+        } else if (hour >= 12 && hour < 17) {
+          baseGreeting = "Good Afternoon";
+        }
+
+        var name = (currentConfig.person_name || "").trim();
+        var greeting = name ? (baseGreeting + ", " + name) : baseGreeting;
+
+        var datePart = now.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric"
+        });
+
+        var timePart = now.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit"
+        });
+
+        greetingEl.textContent = greeting;
+        dateTimeEl.textContent = datePart + " \u00B7 " + timePart;
+      }
+
+      function applyTextSize(size, persist) {
+        if (VALID_SIZES.indexOf(size) === -1) {
+          size = "big";
+        }
+        document.documentElement.setAttribute("data-text-size", size);
+        sizeButtons.forEach(function (btn) {
+          var isSelected = btn.getAttribute("data-size") === size;
+          btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        });
+        if (persist) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, size);
+          } catch (err) {
+            // Ignore storage restrictions if any.
+          }
+        }
+      }
+
+      function loadSavedTextSize() {
+        var saved = "big";
+        try {
+          var stored = window.localStorage.getItem(STORAGE_KEY);
+          if (stored && VALID_SIZES.indexOf(stored) !== -1) {
+            saved = stored;
+          }
+        } catch (err) {
+          saved = "big";
+        }
+        applyTextSize(saved, false);
+      }
+
+      function showBanner(message, color, isError) {
+        if (bannerTimer) {
+          window.clearTimeout(bannerTimer);
+          bannerTimer = null;
+        }
+        bannerText.textContent = message;
+        bannerEl.classList.toggle("is-error", Boolean(isError));
+        bannerEl.style.backgroundColor = isError ? "#B91C1C" : (color || "#1F6F4A");
+        bannerWrap.classList.add("visible");
+
+        bannerTimer = window.setTimeout(function () {
+          bannerWrap.classList.remove("visible");
+          bannerTimer = null;
+        }, 3000);
+      }
+
+      function openApp(card) {
+        var appId = card.getAttribute("data-app");
+        var label = card.getAttribute("data-label") || "App";
+        var color = card.getAttribute("data-color") || "#1F6F4A";
+        var now = Date.now();
+
+        // Prevent accidental rapid double-clicks within 900ms.
+        if (recentClicks[appId] && now - recentClicks[appId] < 900) {
+          showBanner("Opening " + label + "...", color, false);
+          return;
+        }
+        recentClicks[appId] = now;
+
+        card.classList.add("is-opening");
+        showBanner("Opening " + label + "...", color, false);
+
+        window.setTimeout(function () {
+          card.classList.remove("is-opening");
+        }, 650);
+
+        fetch("/api/open/" + encodeURIComponent(appId), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("Could not open");
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            if (!data || !data.ok) {
+              throw new Error("Could not open");
+            }
+          })
+          .catch(function () {
+            showBanner("Could not open " + label + " right now. Please try once more.", "#B91C1C", true);
+          });
+      }
+
+      function createCardElement(app, isHero) {
+        var accent = app.accent || "#1F6F4A";
+        var tint = app.accent_tint || hexToTint(accent);
+        var id = app.id || "";
+        var title = app.title || id;
+        var subtitle = app.subtitle || "";
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "app-card " + (isHero ? "is-hero" : "is-secondary");
+        btn.setAttribute("data-app", id);
+        btn.setAttribute("data-label", title);
+        btn.setAttribute("data-color", accent);
+        btn.style.setProperty("--accent", accent);
+        btn.style.setProperty("--accent-tint", tint);
+
+        var cardTop = document.createElement("div");
+        cardTop.className = "card-top";
+
+        var badge = document.createElement("span");
+        badge.className = "icon-badge";
+        badge.setAttribute("aria-hidden", "true");
+        if (id === "netflix") {
+          badge.classList.add("is-netflix");
+        } else if (id === "nest") {
+          badge.classList.add("is-nest");
+        }
+
+        var fallbackSvg =
+          FALLBACK_SVGS[id] ||
+          (app.kind === "web_app" ? FALLBACK_SVGS.web_default : FALLBACK_SVGS.app_default);
+        badge.innerHTML = fallbackSvg;
+
+        // Upgrade smoothly to native macOS PNG icon if present on disk.
+        if (id && /^[a-z0-9_-]+$/.test(id)) {
+          var probe = new Image();
+          probe.onload = function () {
+            badge.classList.remove("is-netflix", "is-nest");
+            badge.classList.add("is-real");
+            badge.innerHTML = "";
+            probe.alt = "";
+            badge.appendChild(probe);
+          };
+          probe.src = "/icons/" + encodeURIComponent(id) + ".png";
+        }
+
+        var pill = document.createElement("span");
+        pill.className = "open-pill";
+        pill.textContent = "Open";
+
+        cardTop.appendChild(badge);
+        cardTop.appendChild(pill);
+
+        var cardBody = document.createElement("div");
+        cardBody.className = "card-body";
+
+        var titleEl = document.createElement("h2");
+        titleEl.className = "card-title";
+        titleEl.textContent = title;
+
+        var subEl = document.createElement("p");
+        subEl.className = "card-subtitle";
+        subEl.textContent = subtitle;
+
+        cardBody.appendChild(titleEl);
+        cardBody.appendChild(subEl);
+
+        btn.appendChild(cardTop);
+        btn.appendChild(cardBody);
+
+        btn.addEventListener("click", function () {
+          openApp(btn);
+        });
+
+        return btn;
+      }
+
+      function renderApps(apps) {
+        cardsStack.innerHTML = "";
+        if (!Array.isArray(apps) || apps.length === 0) {
+          return;
+        }
+
+        var heroApps = [];
+        var everydayApps = [];
+
+        apps.forEach(function (app) {
+          if (app && app.row === "hero") {
+            heroApps.push(app);
+          } else if (app) {
+            everydayApps.push(app);
+          }
+        });
+
+        if (heroApps.length > 0) {
+          var heroSection = document.createElement("section");
+          heroSection.className = "card-row";
+          if (heroApps.length === 1) heroSection.classList.add("cols-1");
+          if (heroApps.length === 2) heroSection.classList.add("cols-2");
+          heroSection.setAttribute("aria-label", "Favorite Apps");
+          heroApps.forEach(function (app) {
+            heroSection.appendChild(createCardElement(app, true));
+          });
+          cardsStack.appendChild(heroSection);
+        }
+
+        if (everydayApps.length > 0) {
+          var everydaySection = document.createElement("section");
+          everydaySection.className = "card-row";
+          if (everydayApps.length === 1) everydaySection.classList.add("cols-1");
+          if (everydayApps.length === 2) everydaySection.classList.add("cols-2");
+          everydaySection.setAttribute("aria-label", "Everyday Apps");
+          everydayApps.forEach(function (app) {
+            everydaySection.appendChild(createCardElement(app, false));
+          });
+          cardsStack.appendChild(everydaySection);
+        }
+      }
+
+      function loadConfig() {
+        fetch("/api/config", { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("Config request failed");
+            }
+            return response.json();
+          })
+          .then(function (cfg) {
+            if (cfg && typeof cfg === "object") {
+              currentConfig = cfg;
+              if (cfg.app_title) {
+                document.title = cfg.app_title;
+              }
+              updateClockAndGreeting();
+              renderApps(cfg.apps || []);
+            }
+          })
+          .catch(function () {
+            showBanner("Could not load config.json. Please restart Home Hub.", "#B91C1C", true);
+          });
+      }
+
+      sizeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTextSize(btn.getAttribute("data-size"), true);
+        });
+      });
+
+      loadSavedTextSize();
+      updateClockAndGreeting();
+      loadConfig();
+      window.setInterval(updateClockAndGreeting, 10000);
+    })();
+  </script>
+</body>
+</html>

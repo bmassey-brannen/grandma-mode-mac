@@ -1,0 +1,61 @@
+{
+  "person_name": "Mom",
+  "app_title": "Home Hub",
+  "port": 41990,
+  "apps": [
+    {
+      "id": "messages",
+      "kind": "mac_app",
+      "target": "Messages",
+      "title": "Messages",
+      "subtitle": "Read and send text messages",
+      "accent": "#1F6F4A",
+      "row": "hero"
+    },
+    {
+      "id": "facetime",
+      "kind": "mac_app",
+      "target": "FaceTime",
+      "title": "FaceTime",
+      "subtitle": "Video call family and friends",
+      "accent": "#1D5FA7",
+      "row": "hero"
+    },
+    {
+      "id": "netflix",
+      "kind": "web_app",
+      "target": "https://www.netflix.com",
+      "title": "Netflix",
+      "subtitle": "Watch shows and movies",
+      "accent": "#B91C1C",
+      "row": "hero"
+    },
+    {
+      "id": "photos",
+      "kind": "mac_app",
+      "target": "Photos",
+      "title": "Photos",
+      "subtitle": "Look at family photos",
+      "accent": "#A16207",
+      "row": "everyday"
+    },
+    {
+      "id": "mail",
+      "kind": "mac_app",
+      "target": "Mail",
+      "title": "Mail",
+      "subtitle": "Check your email",
+      "accent": "#335C67",
+      "row": "everyday"
+    },
+    {
+      "id": "nest",
+      "kind": "web_app",
+      "target": "https://home.google.com",
+      "title": "Nest",
+      "subtitle": "Check the thermostat and cameras",
+      "accent": "#0F766E",
+      "row": "everyday"
+    }
+  ]
+}
